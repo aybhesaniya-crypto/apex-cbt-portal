@@ -1,0 +1,159 @@
+import { ExamType, OptionKey, QuestionItem, TargetClass, UploadedTestJSON } from '../types/cbt';
+
+export interface ValidationResult {
+  valid: boolean;
+  data?: UploadedTestJSON;
+  errors: string[];
+  subjectCounts: Record<string, number>;
+}
+
+const VALID_EXAM_TYPES: ExamType[] = ['JEE', 'NEET'];
+const VALID_CLASSES: TargetClass[] = ['11th', '12th', 'Both'];
+const VALID_OPTIONS: OptionKey[] = ['A', 'B', 'C', 'D'];
+
+export function validateTestJSON(rawText: string): ValidationResult {
+  const errors: string[] = [];
+  const subjectCounts: Record<string, number> = {};
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid JSON syntax';
+    return {
+      valid: false,
+      errors: [`JSON Parse Error: ${message}. Check for unescaped backslashes (use \\\\ instead of \\) or trailing commas.`],
+      subjectCounts,
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      valid: false,
+      errors: ['Root JSON value must be an object containing title, exam_type, target_class, duration_minutes, and questions.'],
+      subjectCounts,
+    };
+  }
+
+  const obj = parsed as Record<string, unknown>;
+
+  const title = typeof obj.title === 'string' ? obj.title.trim() : '';
+  if (!title) {
+    errors.push('Missing or empty "title" (string).');
+  }
+
+  const examType = typeof obj.exam_type === 'string' ? (obj.exam_type.trim().toUpperCase() as ExamType) : ('' as ExamType);
+  if (!VALID_EXAM_TYPES.includes(examType)) {
+    errors.push(`Invalid "exam_type". Expected "JEE" or "NEET", got "${String(obj.exam_type ?? '')}".`);
+  }
+
+  const rawClass = typeof obj.target_class === 'string' ? obj.target_class.trim() : '';
+  const targetClass = VALID_CLASSES.find((c) => c.toLowerCase() === rawClass.toLowerCase());
+  if (!targetClass) {
+    errors.push(`Invalid "target_class". Expected "11th", "12th", or "Both", got "${rawClass}".`);
+  }
+
+  const duration = Number(obj.duration_minutes);
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isInteger(duration)) {
+    errors.push('"duration_minutes" must be a positive whole number (e.g. 180).');
+  }
+
+  const rawScheme = (obj.marking_scheme as Record<string, unknown>) || {};
+  const markingScheme = {
+    correct: typeof rawScheme.correct === 'number' ? rawScheme.correct : 4,
+    incorrect: typeof rawScheme.incorrect === 'number' ? rawScheme.incorrect : -1,
+    unattempted: typeof rawScheme.unattempted === 'number' ? rawScheme.unattempted : 0,
+  };
+
+  if (!Array.isArray(obj.questions) || obj.questions.length === 0) {
+    errors.push('"questions" must be a non-empty array.');
+    return { valid: false, errors, subjectCounts };
+  }
+
+  const seenIds = new Set<number>();
+  const normalizedQuestions: QuestionItem[] = [];
+
+  obj.questions.forEach((item, index) => {
+    const qLabel = `Question #${index + 1}`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push(`${qLabel}: Must be an object.`);
+      return;
+    }
+
+    const q = item as Record<string, unknown>;
+    const id = Number(q.id ?? index + 1);
+    if (!Number.isInteger(id) || id <= 0) {
+      errors.push(`${qLabel}: "id" must be a positive integer.`);
+    } else if (seenIds.has(id)) {
+      errors.push(`${qLabel}: Duplicate question id (${id}).`);
+    } else {
+      seenIds.add(id);
+    }
+
+    const subject = typeof q.subject === 'string' ? q.subject.trim() : '';
+    if (!subject) {
+      errors.push(`${qLabel}: Missing "subject" (e.g. Physics, Chemistry, Mathematics, Biology).`);
+    }
+
+    const questionText = typeof q.question === 'string' ? q.question.trim() : '';
+    if (!questionText) {
+      errors.push(`${qLabel}: Missing or empty "question" text.`);
+    }
+
+    const optionsObj = q.options as Record<string, unknown> | undefined;
+    if (!optionsObj || typeof optionsObj !== 'object' || Array.isArray(optionsObj)) {
+      errors.push(`${qLabel}: Missing "options" object with keys A, B, C, D.`);
+      return;
+    }
+
+    const cleanOptions: Record<OptionKey, string> = { A: '', B: '', C: '', D: '' };
+    for (const key of VALID_OPTIONS) {
+      const val = optionsObj[key];
+      if (typeof val !== 'string' || !val.trim()) {
+        errors.push(`${qLabel}: Option "${key}" is missing or empty.`);
+      } else {
+        cleanOptions[key] = val.trim();
+      }
+    }
+
+    const rawCorrect = typeof q.correct_option === 'string' ? q.correct_option.trim().toUpperCase() : '';
+    if (!VALID_OPTIONS.includes(rawCorrect as OptionKey)) {
+      errors.push(`${qLabel}: Invalid "correct_option" ("${rawCorrect}"). Must be "A", "B", "C", or "D".`);
+    }
+
+    const explanation = typeof q.explanation === 'string' ? q.explanation.trim() : '';
+    const imageUrl = typeof q.image_url === 'string' && q.image_url.trim() ? q.image_url.trim() : undefined;
+
+    if (subject) {
+      subjectCounts[subject] = (subjectCounts[subject] || 0) + 1;
+    }
+
+    normalizedQuestions.push({
+      id: Number.isInteger(id) && id > 0 ? id : index + 1,
+      subject,
+      question: questionText,
+      options: cleanOptions,
+      correct_option: (VALID_OPTIONS.includes(rawCorrect as OptionKey) ? rawCorrect : 'A') as OptionKey,
+      explanation,
+      ...(imageUrl ? { image_url: imageUrl } : {}),
+    });
+  });
+
+  if (errors.length > 0) {
+    return { valid: false, errors: errors.slice(0, 15), subjectCounts };
+  }
+
+  return {
+    valid: true,
+    data: {
+      title,
+      exam_type: examType,
+      target_class: targetClass!,
+      duration_minutes: duration,
+      marking_scheme: markingScheme,
+      questions: normalizedQuestions,
+    },
+    errors: [],
+    subjectCounts,
+  };
+}

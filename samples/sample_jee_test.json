@@ -1,0 +1,91 @@
+{
+  "title": "JEE Main Sample CBT Test 01",
+  "exam_type": "JEE",
+  "target_class": "Both",
+  "duration_minutes": 30,
+  "marking_scheme": {
+    "correct": 4,
+    "incorrect": -1,
+    "unattempted": 0
+  },
+  "questions": [
+    {
+      "id": 1,
+      "subject": "Physics",
+      "question": "A particle moves along the x-axis with velocity $v(t) = 3t^2 - 2t$ m/s. What is its instantaneous acceleration at $t = 2\\text{ s}$?",
+      "options": {
+        "A": "$10\\text{ m/s}^2$",
+        "B": "$12\\text{ m/s}^2$",
+        "C": "$8\\text{ m/s}^2$",
+        "D": "$6\\text{ m/s}^2$"
+      },
+      "correct_option": "A",
+      "explanation": "Instantaneous acceleration is $a(t) = \\frac{dv}{dt} = 6t - 2$. Substituting $t = 2\\text{ s}$ gives $a(2) = 6(2) - 2 = 10\\text{ m/s}^2$."
+    },
+    {
+      "id": 2,
+      "subject": "Physics",
+      "question": "A block of mass $2\\text{ kg}$ is pushed with a constant horizontal force of $10\\text{ N}$ on a frictionless surface for $4\\text{ m}$. The work done by the force is:",
+      "options": {
+        "A": "$20\\text{ J}$",
+        "B": "$40\\text{ J}$",
+        "C": "$80\\text{ J}$",
+        "D": "$10\\text{ J}$"
+      },
+      "correct_option": "B",
+      "explanation": "Work done by a constant force along the displacement is $W = F \\cdot d = 10\\text{ N} \\times 4\\text{ m} = 40\\text{ J}$."
+    },
+    {
+      "id": 3,
+      "subject": "Chemistry",
+      "question": "According to VSEPR theory, the molecular geometry of $\\text{SF}_6$ is:",
+      "options": {
+        "A": "Trigonal bipyramidal",
+        "B": "Square pyramidal",
+        "C": "Octahedral",
+        "D": "Tetrahedral"
+      },
+      "correct_option": "C",
+      "explanation": "Sulfur in $\\text{SF}_6$ has 6 bonding pairs and 0 lone pairs ($sp^3d^2$ hybridization), giving a regular octahedral geometry."
+    },
+    {
+      "id": 4,
+      "subject": "Chemistry",
+      "question": "For an ideal gas undergoing an isothermal reversible expansion, which of the following is zero?",
+      "options": {
+        "A": "$q$ (Heat absorbed)",
+        "B": "$w$ (Work done)",
+        "C": "$\\Delta U$ (Change in internal energy)",
+        "D": "$\\Delta S$ (Change in entropy)"
+      },
+      "correct_option": "C",
+      "explanation": "Internal energy $U$ of an ideal gas depends only on temperature. In an isothermal process, $\\Delta T = 0$, so $\\Delta U = 0$."
+    },
+    {
+      "id": 5,
+      "subject": "Mathematics",
+      "question": "Evaluate the limit: $\\lim_{x \\to 0} \\frac{\\sin(5x)}{x}$",
+      "options": {
+        "A": "$1$",
+        "B": "$0$",
+        "C": "$5$",
+        "D": "$\\frac{1}{5}$"
+      },
+      "correct_option": "C",
+      "explanation": "Using the standard limit $\\lim_{u \\to 0} \\frac{\\sin u}{u} = 1$, we write $\\lim_{x \\to 0} 5 \\cdot \\frac{\\sin(5x)}{5x} = 5 \\times 1 = 5$."
+    },
+    {
+      "id": 6,
+      "subject": "Mathematics",
+      "question": "If the roots of the quadratic equation $x^2 - 7x + 12 = 0$ are $\\alpha$ and $\\beta$, what is the value of $\\alpha^2 + \\beta^2$?",
+      "options": {
+        "A": "$25$",
+        "B": "$49$",
+        "C": "$37$",
+        "D": "$13$"
+      },
+      "correct_option": "A",
+      "explanation": "Here $\\alpha + \\beta = 7$ and $\\alpha\\beta = 12$. Therefore $\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta = 49 - 24 = 25$."
+    }
+  ]
+}

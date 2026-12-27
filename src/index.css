@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Custom NTA-style palette shapes */
+.nta-not-visited {
+  background-color: #e2e8f0;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.nta-not-answered {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-radius: 0.25rem 0.25rem 0.75rem 0.75rem;
+}
+
+.nta-answered {
+  background-color: #16a34a;
+  color: #ffffff;
+  border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+}
+
+.nta-marked {
+  background-color: #7c3aed;
+  color: #ffffff;
+  border-radius: 9999px;
+}
+
+.nta-answered-marked {
+  background-color: #7c3aed;
+  color: #ffffff;
+  border-radius: 9999px;
+  position: relative;
+}
